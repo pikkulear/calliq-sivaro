@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Manager — CallIQ Director</title>
+<link rel="stylesheet" href="../css/system.css">
+<style>
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+.toggle-btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  border-radius: var(--radius-sm);
+}
+.toggle-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.toggle-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.toggle-btn:not(.active):hover { background: rgba(83,58,253,0.04); }
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.kanban-col {
+  background: rgba(229,237,245,0.3);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  min-height: 300px;
+}
+.kanban-col-header {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kanban-col-header .count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--border);
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.kanban-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.kanban-card:hover { box-shadow: var(--shadow-md); }
+.kanban-card .lead-name {
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+.kanban-card .lead-meta {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kanban-card .interest-mini {
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 6px;
+}
+.kanban-card .interest-mini.accent { color: var(--accent); }
+.kanban-card .interest-mini.success { color: var(--success); }
+.kanban-card .interest-mini.muted { color: var(--muted); }
+.ai-insight-icon {
+  cursor: help;
+  color: var(--muted);
+  font-size: 14px;
+  display: inline-flex;
+  margin-left: 6px;
+  position: relative;
+}
+.lead-table td { vertical-align: middle; }
+.lead-table .gauge-cell { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 1024px) { .kanban-board { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .kanban-board { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-layout sidebar-expanded">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">CallIQ</span>
+      </a>
+      <button class="sidebar-toggle" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg class="sidebar-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Director</div>
+      <a href="01-overview.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="02-departments.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Department KPIs</span>
+      </a>
+      <a href="03-leaderboard.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9z"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9z"/><path d="M4 22h16"/><path d="M10 22V2h4v20"/></svg>
+        <span>Agent Leaderboard</span>
+      </a>
+      <a href="04-ai-intelligence.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14a4 4 0 0 1-8 0"/><path d="M8 14v2a4 4 0 0 0 8 0v-2"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        <span>AI Intelligence</span>
+      </a>
+      <div class="sidebar-section-title">General</div>
+      <a href="05-personal.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personal Dashboard</span>
+      </a>
+      <a href="06-calls.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>My Calls</span>
+      </a>
+      <a href="07-leads.html" class=" sidebar-link active">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Lead Manager</span>
+      </a>
+      <a href="08-settings.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="collapse-btn" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Collapse sidebar">
+        <svg class="collapse-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div class="dropdown">
+          <button class="date-picker-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Last 7 days</span>
+          </button>
+        </div>
+        <button class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge">3</span>
+        </button>
+        <div class="dropdown">
+          <button class="avatar-btn">
+            <span class="avatar">JD</span>
+            <span class="role-label">Director</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item">Profile</button>
+            <button class="dropdown-item">Account Settings</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  <main class="app-main">
+    <div class="page-header">
+      <h1>Lead Manager</h1>
+    </div>
+
+    <input type="text" class="form-input" style="max-width:400px;margin-bottom:16px" placeholder="Search leads by name...">
+
+    <div class="flex items-center justify-between mb-16">
+      <div class="view-toggle">
+        <button class="toggle-btn active" id="tableViewBtn" onclick="switchView('table')">Table</button>
+        <button class="toggle-btn" id="kanbanViewBtn" onclick="switchView('kanban')">Kanban</button>
+      </div>
+      <button class="btn btn-sm btn-primary" id="bulkFollowupBtn" style="display:none" onclick="alert('Follow-up task created for selected leads')">Create Follow-up Task</button>
+    </div>
+
+    <!-- Table View -->
+    <div id="tableView" class="table-container lead-table">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" id="leadSelectAll" onchange="toggleLeadSelect(this)"></th>
+            <th onclick="CallIQ.table.sort(this,'name')">Lead Name</th>
+            <th onclick="CallIQ.table.sort(this,'date')">Last Call Date</th>
+            <th>Lead Status</th>
+            <th onclick="CallIQ.table.sort(this,'interest')">Interest Score</th>
+            <th>Next Action</th>
+            <th>Assigned To</th>
+            <th>AI Insight</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox" class="lead-check" onchange="updateLeadBulk()"></td>
+            <td data-col="name"><strong>Jennifer Walsh</strong></td>
+            <td data-col="date">Today 9:32 AM</td>
+            <td><span class="badge badge-info">Opportunity</span></td>
+            <td data-col="interest">
+              <div class="gauge-cell">
+                <div class="gauge">
+                  <svg viewBox="0 0 36 36" width="36" height="36">
+                    <circle class="bg" cx="18" cy="18" r="15"></circle>
+                    <circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="18.8" stroke="#533afd"></circle>
+                  </svg>
+                  <span class="label">82</span>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-size:13px">Send pricing proposal</span></td>
+            <td>Sarah Chen</td>
+            <td><div class="tooltip-wrapper"><span class="ai-insight-icon">ⓘ<div class="tooltip-box">High interest — customer asked about pricing twice and mentioned budget flexibility</div></span></div></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="lead-check" onchange="updateLeadBulk()"></td>
+            <td data-col="name"><strong>Marcus Thompson</strong></td>
+            <td data-col="date">Today 10:15 AM</td>
+            <td><span class="badge badge-neutral">Engaged</span></td>
+            <td data-col="interest">
+              <div class="gauge-cell">
+                <div class="gauge">
+                  <svg viewBox="0 0 36 36" width="36" height="36">
+                    <circle class="bg" cx="18" cy="18" r="15"></circle>
+                    <circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="47.1" stroke="#0d9488"></circle>
+                  </svg>
+                  <span class="label">54</span>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-size:13px">Follow-up call</span></td>
+            <td>Mark Rivera</td>
+            <td><div class="tooltip-wrapper"><span class="ai-insight-icon">ⓘ<div class="tooltip-box">Expressed budget concerns — discuss flexible payment options</div></span></div></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="lead-check" onchange="updateLeadBulk()"></td>
+            <td data-col="name"><strong>Emily Davis</strong></td>
+            <td data-col="date">Today 11:00 AM</td>
+            <td><span class="badge badge-success">Won</span></td>
+            <td data-col="interest">
+              <div class="gauge-cell">
+                <div class="gauge">
+                  <svg viewBox="0 0 36 36" width="36" height="36">
+                    <circle class="bg" cx="18" cy="18" r="15"></circle>
+                    <circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="9.4" stroke="#15be53"></circle>
+                  </svg>
+                  <span class="label">91</span>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-size:13px">Send onboarding docs</span></td>
+            <td>Alex Kim</td>
+            <td><div class="tooltip-wrapper"><span class="ai-insight-icon">ⓘ<div class="tooltip-box">Perfect timing — company is actively evaluating solutions this quarter</div></span></div></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="lead-check" onchange="updateLeadBulk()"></td>
+            <td data-col="name"><strong>David Park</strong></td>
+            <td data-col="date">Today 1:45 PM</td>
+            <td><span class="badge badge-neutral">Cold</span></td>
+            <td data-col="interest">
+              <div class="gauge-cell">
+                <div class="gauge">
+                  <svg viewBox="0 0 36 36" width="36" height="36">
+                    <circle class="bg" cx="18" cy="18" r="15"></circle>
+                    <circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="75.4" stroke="#ea2261"></circle>
+                  </svg>
+                  <span class="label">22</span>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-size:13px">Do not call</span></td>
+            <td>Jordan Taylor</td>
+            <td><div class="tooltip-wrapper"><span class="ai-insight-icon">ⓘ<div class="tooltip-box">Low engagement — 3 unanswered calls, no email response</div></span></div></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="lead-check" onchange="updateLeadBulk()"></td>
+            <td data-col="name"><strong>Lisa Anderson</strong></td>
+            <td data-col="date">Today 2:20 PM</td>
+            <td><span class="badge badge-info">Opportunity</span></td>
+            <td data-col="interest">
+              <div class="gauge-cell">
+                <div class="gauge">
+                  <svg viewBox="0 0 36 36" width="36" height="36">
+                    <circle class="bg" cx="18" cy="18" r="15"></circle>
+                    <circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="28.3" stroke="#533afd"></circle>
+                  </svg>
+                  <span class="label">71</span>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-size:13px">Schedule demo</span></td>
+            <td>Sarah Chen</td>
+            <td><div class="tooltip-wrapper"><span class="ai-insight-icon">ⓘ<div class="tooltip-box">Strong need for analytics — mentioned competitor comparison</div></span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Kanban View -->
+    <div id="kanbanView" class="kanban-board" style="display:none">
+      <div class="kanban-col">
+        <div class="kanban-col-header">Cold <span class="count">12</span></div>
+        <div class="kanban-card">
+          <div class="lead-name">David Park</div>
+          <div class="lead-meta">Jordan Taylor</div>
+          <div class="interest-mini muted">Interest: 22</div>
+        </div>
+        <div class="kanban-card">
+          <div class="lead-name">Nina Patel</div>
+          <div class="lead-meta">Mark Rivera</div>
+          <div class="interest-mini muted">Interest: 18</div>
+        </div>
+        <div class="kanban-card">
+          <div class="lead-name">Tom Briggs</div>
+          <div class="lead-meta">Sarah Chen</div>
+          <div class="interest-mini muted">Interest: 30</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-col-header">Engaged <span class="count">7</span></div>
+        <div class="kanban-card">
+          <div class="lead-name">Marcus Thompson</div>
+          <div class="lead-meta">Mark Rivera</div>
+          <div class="interest-mini accent">Interest: 54</div>
+        </div>
+        <div class="kanban-card">
+          <div class="lead-name">Rachel Green</div>
+          <div class="lead-meta">Sarah Chen</div>
+          <div class="interest-mini accent">Interest: 48</div>
+        </div>
+        <div class="kanban-card">
+          <div class="lead-name">Kevin Brown</div>
+          <div class="lead-meta">Alex Kim</div>
+          <div class="interest-mini accent">Interest: 52</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-col-header">Opportunity <span class="count">3</span></div>
+        <div class="kanban-card">
+          <div class="lead-name">Jennifer Walsh</div>
+          <div class="lead-meta">Sarah Chen</div>
+          <div class="interest-mini success">Interest: 82</div>
+        </div>
+        <div class="kanban-card">
+          <div class="lead-name">Lisa Anderson</div>
+          <div class="lead-meta">Sarah Chen</div>
+          <div class="interest-mini success">Interest: 71</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-col-header">Won/Lost <span class="count">5</span></div>
+        <div class="kanban-card">
+          <div class="lead-name">Emily Davis</div>
+          <div class="lead-meta">Alex Kim</div>
+          <div class="interest-mini success">Interest: 91</div>
+        </div>
+        <div class="kanban-card">
+          <div class="lead-name">Steve Miller</div>
+          <div class="lead-meta">Jordan Taylor</div>
+          <div class="interest-mini muted">Interest: 34</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  </div>
+</div>
+
+<script>
+function switchView(view) {
+  document.getElementById('tableView').style.display = view === 'table' ? '' : 'none';
+  document.getElementById('kanbanView').style.display = view === 'kanban' ? '' : 'none';
+  document.getElementById('tableViewBtn').className = view === 'table' ? 'toggle-btn active' : 'toggle-btn';
+  document.getElementById('kanbanViewBtn').className = view === 'kanban' ? 'toggle-btn active' : 'toggle-btn';
+}
+
+function toggleLeadSelect(master) {
+  document.querySelectorAll('.lead-check').forEach(cb => cb.checked = master.checked);
+  updateLeadBulk();
+}
+
+function updateLeadBulk() {
+  const checks = document.querySelectorAll('.lead-check:checked');
+  const btn = document.getElementById('bulkFollowupBtn');
+  btn.style.display = checks.length > 0 ? 'inline-flex' : 'none';
+  btn.textContent = `Create Follow-up Task (${checks.length})`;
+}
+</script>
+<script src="../js/shared.js"></script>
+</body>
+</html>

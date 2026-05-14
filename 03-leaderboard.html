@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Leaderboard — CallIQ Director</title>
+<link rel="stylesheet" href="../css/system.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+.rank-cell {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.rank-1 { color: #f59e0b; }
+.rank-2 { color: #94a3b8; }
+.rank-3 { color: #b45309; }
+.talk-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.talk-indicator.green { background: var(--success); }
+.talk-indicator.yellow { background: var(--warning); }
+.talk-indicator.red { background: var(--danger); }
+.view-calls-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.view-calls-btn:hover { background: rgba(83,58,253,0.04); border-color: var(--accent-light); }
+.mini-chart { height: 80px; margin: 12px 0; }
+.recent-call-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.recent-call-item:last-child { border-bottom: none; }
+.coaching-note {
+  background: rgba(13,148,136,0.06);
+  border-left: 3px solid #0d9488;
+  padding: 12px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.histogram-container { margin-top: 24px; }
+.histogram-bars {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  height: 120px;
+  margin-top: 12px;
+}
+.histogram-bar {
+  flex: 1;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  position: relative;
+  transition: height 0.4s ease;
+  min-height: 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.histogram-bar .bar-label {
+  position: absolute;
+  bottom: -24px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 300;
+}
+.histogram-bar .bar-count {
+  font-size: 14px;
+  font-weight: 400;
+  color: #fff;
+  padding-bottom: 6px;
+}
+.histogram-bar.high { background: var(--success); }
+.histogram-bar.med { background: var(--warning); }
+.histogram-bar.low { background: var(--danger); }
+.slideout-agent-name { font-family: var(--font-display); font-size: 18px; font-weight: 300; }
+</style>
+</head>
+<body>
+<div class="app-layout sidebar-expanded">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">CallIQ</span>
+      </a>
+      <button class="sidebar-toggle" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg class="sidebar-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Director</div>
+      <a href="01-overview.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="02-departments.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Department KPIs</span>
+      </a>
+      <a href="03-leaderboard.html" class=" sidebar-link active">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9z"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9z"/><path d="M4 22h16"/><path d="M10 22V2h4v20"/></svg>
+        <span>Agent Leaderboard</span>
+      </a>
+      <a href="04-ai-intelligence.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14a4 4 0 0 1-8 0"/><path d="M8 14v2a4 4 0 0 0 8 0v-2"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        <span>AI Intelligence</span>
+      </a>
+      <div class="sidebar-section-title">General</div>
+      <a href="05-personal.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personal Dashboard</span>
+      </a>
+      <a href="06-calls.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>My Calls</span>
+      </a>
+      <a href="07-leads.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Lead Manager</span>
+      </a>
+      <a href="08-settings.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="collapse-btn" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Collapse sidebar">
+        <svg class="collapse-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div class="dropdown">
+          <button class="date-picker-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Last 7 days</span>
+          </button>
+        </div>
+        <button class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge">3</span>
+        </button>
+        <div class="dropdown">
+          <button class="avatar-btn">
+            <span class="avatar">JD</span>
+            <span class="role-label">Director</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item">Profile</button>
+            <button class="dropdown-item">Account Settings</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  <main class="app-main">
+    <div class="page-header">
+      <h1>Agent Leaderboard</h1>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <select class="form-input form-select">
+        <option>All departments</option>
+        <option>Dept A</option>
+        <option>Dept B</option>
+        <option>Dept C</option>
+      </select>
+      <select class="form-input form-select">
+        <option>Last 7 days</option>
+        <option>Last 30 days</option>
+        <option>Last quarter</option>
+      </select>
+      <select class="form-input form-select">
+        <option>Sort by: Sentiment</option>
+        <option>Sort by: Close Proximity</option>
+        <option>Sort by: Talk Ratio</option>
+      </select>
+    </div>
+
+    <!-- Leaderboard Table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Agent Name</th>
+            <th>Department</th>
+            <th onclick="CallIQ.table.sort(this,'sentiment')">Sentiment</th>
+            <th onclick="CallIQ.table.sort(this,'proximity')">Close Proximity</th>
+            <th onclick="CallIQ.table.sort(this,'talk')">Talk Ratio</th>
+            <th onclick="CallIQ.table.sort(this,'followup')">Follow-up Needed</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="rank-cell rank-1">#1</span></td>
+            <td><strong>Sarah Chen</strong></td>
+            <td>Dept A</td>
+            <td data-col="sentiment"><span class="badge badge-success">88</span><div class="progress-bar" style="margin-top:4px"><div class="fill success" style="width:88%"></div></div></td>
+            <td data-col="proximity"><span class="badge badge-success">79%</span><div class="progress-bar" style="margin-top:4px"><div class="fill success" style="width:79%"></div></div></td>
+            <td data-col="talk"><span class="talk-indicator green"></span>38%</td>
+            <td data-col="followup">12%</td>
+            <td><button class="view-calls-btn" onclick="openAgentPanel('Sarah Chen')">View Calls</button></td>
+          </tr>
+          <tr>
+            <td><span class="rank-cell rank-2">#2</span></td>
+            <td><strong>Alex Kim</strong></td>
+            <td>Dept B</td>
+            <td data-col="sentiment"><span class="badge badge-success">81</span><div class="progress-bar" style="margin-top:4px"><div class="fill success" style="width:81%"></div></div></td>
+            <td data-col="proximity"><span class="badge badge-accent">72%</span><div class="progress-bar" style="margin-top:4px"><div class="fill accent" style="width:72%"></div></div></td>
+            <td data-col="talk"><span class="talk-indicator green"></span>42%</td>
+            <td data-col="followup">15%</td>
+            <td><button class="view-calls-btn" onclick="openAgentPanel('Alex Kim')">View Calls</button></td>
+          </tr>
+          <tr>
+            <td><span class="rank-cell rank-3">#3</span></td>
+            <td><strong>Jordan Taylor</strong></td>
+            <td>Dept A</td>
+            <td data-col="sentiment"><span class="badge badge-success">76</span><div class="progress-bar" style="margin-top:4px"><div class="fill success" style="width:76%"></div></div></td>
+            <td data-col="proximity"><span class="badge badge-accent">68%</span><div class="progress-bar" style="margin-top:4px"><div class="fill accent" style="width:68%"></div></div></td>
+            <td data-col="talk"><span class="talk-indicator green"></span>45%</td>
+            <td data-col="followup">18%</td>
+            <td><button class="view-calls-btn" onclick="openAgentPanel('Jordan Taylor')">View Calls</button></td>
+          </tr>
+          <tr>
+            <td><span class="rank-cell">#4</span></td>
+            <td><strong>Mark Rivera</strong></td>
+            <td>Dept C</td>
+            <td data-col="sentiment"><span class="badge badge-warning">54</span><div class="progress-bar" style="margin-top:4px"><div class="fill warning" style="width:54%"></div></div></td>
+            <td data-col="proximity"><span class="badge badge-warning">48%</span><div class="progress-bar" style="margin-top:4px"><div class="fill warning" style="width:48%"></div></div></td>
+            <td data-col="talk"><span class="talk-indicator red"></span>68%</td>
+            <td data-col="followup">35%</td>
+            <td><button class="view-calls-btn" onclick="openAgentPanel('Mark Rivera')">View Calls</button></td>
+          </tr>
+          <tr>
+            <td><span class="rank-cell">#5</span></td>
+            <td><strong>Lisa Wong</strong></td>
+            <td>Dept B</td>
+            <td data-col="sentiment"><span class="badge badge-warning">62</span><div class="progress-bar" style="margin-top:4px"><div class="fill warning" style="width:62%"></div></div></td>
+            <td data-col="proximity"><span class="badge badge-warning">55%</span><div class="progress-bar" style="margin-top:4px"><div class="fill warning" style="width:55%"></div></div></td>
+            <td data-col="talk"><span class="talk-indicator yellow"></span>52%</td>
+            <td data-col="followup">22%</td>
+            <td><button class="view-calls-btn" onclick="openAgentPanel('Lisa Wong')">View Calls</button></td>
+          </tr>
+          <tr>
+            <td><span class="rank-cell">#6</span></td>
+            <td><strong>James Park</strong></td>
+            <td>Dept C</td>
+            <td data-col="sentiment"><span class="badge badge-danger">38</span><div class="progress-bar" style="margin-top:4px"><div class="fill danger" style="width:38%"></div></div></td>
+            <td data-col="proximity"><span class="badge badge-danger">31%</span><div class="progress-bar" style="margin-top:4px"><div class="fill danger" style="width:31%"></div></div></td>
+            <td data-col="talk"><span class="talk-indicator red"></span>71%</td>
+            <td data-col="followup">42%</td>
+            <td><button class="view-calls-btn" onclick="openAgentPanel('James Park')">View Calls</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Distribution Histogram -->
+    <div class="card histogram-container">
+      <div class="card-header">
+        <span class="card-title">Sentiment Distribution</span>
+      </div>
+      <div class="histogram-bars">
+        <div class="histogram-bar high" style="height:100px">
+          <span class="bar-count">24</span>
+          <span class="bar-label">High (70-100)</span>
+        </div>
+        <div class="histogram-bar med" style="height:54px">
+          <span class="bar-count">13</span>
+          <span class="bar-label">Medium (40-69)</span>
+        </div>
+        <div class="histogram-bar low" style="height:21px">
+          <span class="bar-count">5</span>
+          <span class="bar-label">Low (0-39)</span>
+        </div>
+      </div>
+    </div>
+  </main>
+  </div>
+</div>
+
+<!-- Slide-out Panel -->
+<div class="panel-overlay" id="agentPanel-overlay"></div>
+<div class="slideout" id="agentPanel">
+  <div class="flex justify-between items-center mb-16">
+    <span class="slideout-agent-name" id="panelAgentName">Sarah Chen</span>
+    <button class="modal-close" onclick="CallIQ.panel.close('agentPanel')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <span class="badge badge-success mb-16" id="panelAgentDept">Dept A · Top performer</span>
+
+  <!-- Mini chart -->
+  <div class="card" style="padding:14px;margin-bottom:16px">
+    <div class="card-title" style="font-size:13px;margin-bottom:8px">KPIs Over Time</div>
+    <div class="mini-chart">
+      <canvas id="agentMiniChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Recent calls -->
+  <div class="card-title" style="font-size:13px;margin-bottom:8px">Recent Calls</div>
+  <div id="recentCallsList">
+    <div class="recent-call-item">
+      <span>Jennifer Walsh</span>
+      <span class="badge badge-success">82</span>
+      <span style="font-size:12px;color:var(--muted)">Today 9:32 AM</span>
+    </div>
+    <div class="recent-call-item">
+      <span>Lisa Anderson</span>
+      <span class="badge badge-success">76</span>
+      <span style="font-size:12px;color:var(--muted)">Today 2:20 PM</span>
+    </div>
+    <div class="recent-call-item">
+      <span>Tom Bradley</span>
+      <span class="badge badge-success">84</span>
+      <span style="font-size:12px;color:var(--muted)">Yesterday 4:10 PM</span>
+    </div>
+    <div class="recent-call-item">
+      <span>Rachel Green</span>
+      <span class="badge badge-warning">58</span>
+      <span style="font-size:12px;color:var(--muted)">Yesterday 11:30 AM</span>
+    </div>
+    <div class="recent-call-item">
+      <span>Mike Peters</span>
+      <span class="badge badge-success">71</span>
+      <span style="font-size:12px;color:var(--muted)">2 days ago 3:15 PM</span>
+    </div>
+  </div>
+
+  <!-- AI Coaching note -->
+  <div class="coaching-note">
+    <strong>AI coaching note</strong><br>
+    Sarah maintains excellent sentiment scores. Her talk ratio (38%) is ideal. Opportunity: she occasionally rushes past customer objections — consider extending discovery phase by 30-45 seconds.
+  </div>
+</div>
+
+<script>
+let miniChartInstance = null;
+
+function openAgentPanel(name) {
+  document.getElementById('panelAgentName').textContent = name;
+  const deptTag = document.getElementById('panelAgentDept');
+  if (name === 'Mark Rivera') {
+    deptTag.className = 'badge badge-warning mb-16';
+    deptTag.textContent = 'Dept C · Needs coaching';
+  } else if (name === 'James Park') {
+    deptTag.className = 'badge badge-danger mb-16';
+    deptTag.textContent = 'Dept C · Improvement needed';
+  } else {
+    deptTag.className = 'badge badge-success mb-16';
+    deptTag.textContent = 'Dept A · Top performer';
+  }
+  CallIQ.panel.open('agentPanel');
+  setTimeout(initMiniChart, 100);
+}
+
+function initMiniChart() {
+  if (miniChartInstance) miniChartInstance.destroy();
+  const canvas = document.getElementById('agentMiniChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  miniChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Sentiment', data: [72,75,78,80,82,85,88], borderColor: '#533afd', tension: 0.4, pointRadius: 2, borderWidth: 2 },
+        { label: 'Close Rate', data: [62,65,68,70,72,75,79], borderColor: '#0d9488', tension: 0.4, pointRadius: 2, borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 9, family: 'Inter' }, color: '#64748d' } },
+        y: { min: 30, max: 100, grid: { color: 'rgba(229,237,245,0.4)' }, ticks: { font: { size: 9, family: 'Inter' }, color: '#64748d', stepSize: 20 } }
+      }
+    }
+  });
+}
+</script>
+<script src="../js/shared.js"></script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — CallIQ Director</title>
+<link rel="stylesheet" href="../css/system.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.chart-card .card-header { margin-bottom: 16px; }
+.chart-card .chart-legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+}
+.chart-card .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 300;
+}
+.chart-card .legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.alert-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.alert-sidebar .alert-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.alert-sidebar .alert-card .alert-count {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.alert-sidebar .alert-card .alert-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 12px;
+}
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.alert-item:hover { background: rgba(6,27,49,0.02); }
+.alert-item .alert-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.alert-item .alert-dot.red { background: var(--danger); }
+.alert-item .alert-dot.yellow { background: var(--warning); }
+.alert-item .alert-text { flex: 1; }
+.alert-item .alert-text strong { font-weight: 400; display: block; }
+.alert-item .alert-text span { color: var(--muted); }
+.actions-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 1024px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app-layout sidebar-expanded">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">CallIQ</span>
+      </a>
+      <button class="sidebar-toggle" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg class="sidebar-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Director</div>
+      <a href="01-overview.html" class=" sidebar-link active">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="02-departments.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Department KPIs</span>
+      </a>
+      <a href="03-leaderboard.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9z"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9z"/><path d="M4 22h16"/><path d="M10 22V2h4v20"/></svg>
+        <span>Agent Leaderboard</span>
+      </a>
+      <a href="04-ai-intelligence.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14a4 4 0 0 1-8 0"/><path d="M8 14v2a4 4 0 0 0 8 0v-2"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        <span>AI Intelligence</span>
+      </a>
+      <div class="sidebar-section-title">General</div>
+      <a href="05-personal.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personal Dashboard</span>
+      </a>
+      <a href="06-calls.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>My Calls</span>
+      </a>
+      <a href="07-leads.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Lead Manager</span>
+      </a>
+      <a href="08-settings.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="collapse-btn" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Collapse sidebar">
+        <svg class="collapse-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div class="dropdown">
+          <button class="date-picker-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Last 7 days</span>
+          </button>
+        </div>
+        <button class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge">3</span>
+        </button>
+        <div class="dropdown">
+          <button class="avatar-btn">
+            <span class="avatar">JD</span>
+            <span class="role-label">Director</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item">Profile</button>
+            <button class="dropdown-item">Account Settings</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  <!-- Main -->
+  <main class="app-main">
+    <div class="page-header">
+      <div>
+        <h1>Overview</h1>
+        <div class="subtitle">Last updated: Today 10:32 AM</div>
+      </div>
+    </div>
+
+    <!-- KPI Cards Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Sentiment Score</div>
+        <div class="kpi-value">73</div>
+        <div class="kpi-trend up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+          +4.2 pts
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Close Proximity</div>
+        <div class="kpi-value">68%</div>
+        <div class="kpi-trend up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+          +2.1%
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Calls Analyzed Today</div>
+        <div class="kpi-value">147</div>
+        <div class="kpi-sub">↑ 23 vs yesterday</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Follow-up Needed</div>
+        <div class="kpi-value">38</div>
+        <div class="kpi-sub"><span class="urgency-high">12 urgent</span> · <span class="urgency-medium">26 normal</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Best Performing Dept</div>
+        <div class="kpi-value" style="font-size:20px">Dept A</div>
+        <div class="kpi-sub">Avg sentiment: 81</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lowest Talk Ratio</div>
+        <div class="kpi-value" style="font-size:20px">Sarah Chen</div>
+        <div class="kpi-sub">Talk ratio: 68%</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Grid: Chart + Alerts -->
+    <div class="dashboard-grid">
+      <!-- Main Chart -->
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">KPIs Over Last 30 Days</span>
+        </div>
+        <div class="chart-container" style="height:320px">
+          <canvas id="overviewChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#533afd"></span> Sentiment</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#0d9488"></span> Close Proximity</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#ea2261"></span> Talk Ratio</div>
+        </div>
+      </div>
+
+      <!-- Alert Sidebar -->
+      <div class="alert-sidebar">
+        <div class="alert-card">
+          <div class="alert-count" style="color:var(--danger)">4</div>
+          <div class="alert-label">Critical Alerts</div>
+          <div class="alert-list">
+            <div class="alert-item">
+              <div class="alert-dot red"></div>
+              <div class="alert-text">
+                <strong>Sentiment drop in Dept C</strong>
+                <span>Avg sentiment fell 12 pts in 3 days</span>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot red"></div>
+              <div class="alert-text">
+                <strong>Talk ratio spike — Mark R.</strong>
+                <span>68% talk ratio across last 15 calls</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="alert-card">
+          <div class="alert-count" style="color:var(--warning)">7</div>
+          <div class="alert-label">Warnings</div>
+          <div class="alert-list">
+            <div class="alert-item">
+              <div class="alert-dot yellow"></div>
+              <div class="alert-text">
+                <strong>Follow-up rate declining</strong>
+                <span>Down 8% week-over-week</span>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot yellow"></div>
+              <div class="alert-text">
+                <strong>Script adherence dropping</strong>
+                <span>Dept B at 72% vs 85% target</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="#" style="font-size:13px;color:var(--accent);text-decoration:none;text-align:center;padding:8px;display:block">View all alerts →</a>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="actions-row">
+      <a href="04-ai-intelligence.html" class="btn btn-teal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Go to AI Suggestions
+      </a>
+      <a href="06-calls.html" class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        View Flagged Calls
+      </a>
+    </div>
+  </main>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('overviewChart').getContext('2d');
+  const labels = Array.from({length: 30}, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (29 - i));
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  });
+  function genData(base, variance) {
+    return labels.map(() => Math.max(10, Math.min(100, base + (Math.random() - 0.5) * variance)));
+  }
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Sentiment',
+          data: [63,65,64,62,66,68,67,65,63,62,64,66,69,71,70,68,67,69,72,74,73,71,70,72,75,74,73,71,73,74],
+          borderColor: '#533afd',
+          backgroundColor: 'rgba(83,58,253,0.06)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          borderWidth: 2
+        },
+        {
+          label: 'Close Proximity',
+          data: [55,57,56,58,60,59,61,60,58,57,59,61,63,65,64,62,63,65,67,68,67,65,64,66,68,70,69,68,69,68],
+          borderColor: '#0d9488',
+          backgroundColor: 'rgba(13,148,136,0.06)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          borderWidth: 2
+        },
+        {
+          label: 'Talk Ratio',
+          data: [58,57,55,54,56,55,53,52,51,53,52,50,49,48,47,46,45,44,43,42,43,42,41,40,41,40,39,38,39,41],
+          borderColor: '#ea2261',
+          backgroundColor: 'rgba(234,34,97,0.06)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#061b31',
+          titleFont: { family: 'Inter', size: 12, weight: '400' },
+          bodyFont: { family: 'Inter', size: 12, weight: '300' },
+          padding: 10,
+          cornerRadius: 4
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(229,237,245,0.5)', drawBorder: false },
+          ticks: { font: { family: 'Inter', size: 10, weight: '300' }, color: '#64748d', maxTicksLimit: 10 }
+        },
+        y: {
+          min: 0,
+          max: 100,
+          grid: { color: 'rgba(229,237,245,0.5)', drawBorder: false },
+          ticks: { font: { family: 'Inter', size: 10, weight: '300' }, color: '#64748d', stepSize: 20, callback: v => v + '%' }
+        }
+      }
+    }
+  });
+});
+</script>
+<script src="../js/shared.js"></script>
+</body>
+</html>

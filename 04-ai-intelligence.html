@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Intelligence — CallIQ Director</title>
+<link rel="stylesheet" href="../css/system.css">
+<style>
+.ab-test-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.ab-col {
+  text-align: center;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.ab-col.winner {
+  border-color: var(--success);
+  background: rgba(21,190,83,0.04);
+}
+.ab-col .ab-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.ab-col .ab-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.5px;
+}
+.ab-col .ab-metric {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.ab-col .ab-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 400;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-top: 6px;
+}
+.confidence-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.suggestions-list {
+  list-style: none;
+  padding: 0;
+}
+.suggestions-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.suggestions-list li:last-child { border-bottom: none; }
+.suggestions-list li .suggestion-bullet {
+  color: #0d9488;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.model-progress {
+  margin-top: 12px;
+}
+.model-progress .progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.model-progress .progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), #0d9488);
+  transition: width 0.6s ease;
+}
+.test-log-row {
+  cursor: pointer;
+}
+.test-log-row .expand-toggle {
+  transition: transform 0.15s;
+  display: inline-block;
+}
+.test-log-row.expanded .expand-toggle { transform: rotate(90deg); }
+.test-log-detail {
+  display: none;
+  padding: 16px;
+  background: rgba(6,27,49,0.02);
+  border-top: 1px solid var(--border);
+}
+.test-log-detail.open { display: table-row; }
+.test-log-detail .detail-cell {
+  padding: 16px;
+}
+</style>
+</head>
+<body>
+<div class="app-layout sidebar-expanded">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">CallIQ</span>
+      </a>
+      <button class="sidebar-toggle" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg class="sidebar-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Director</div>
+      <a href="01-overview.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="02-departments.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Department KPIs</span>
+      </a>
+      <a href="03-leaderboard.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9z"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9z"/><path d="M4 22h16"/><path d="M10 22V2h4v20"/></svg>
+        <span>Agent Leaderboard</span>
+      </a>
+      <a href="04-ai-intelligence.html" class=" sidebar-link active">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14a4 4 0 0 1-8 0"/><path d="M8 14v2a4 4 0 0 0 8 0v-2"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        <span>AI Intelligence</span>
+      </a>
+      <div class="sidebar-section-title">General</div>
+      <a href="05-personal.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personal Dashboard</span>
+      </a>
+      <a href="06-calls.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>My Calls</span>
+      </a>
+      <a href="07-leads.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Lead Manager</span>
+      </a>
+      <a href="08-settings.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="collapse-btn" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Collapse sidebar">
+        <svg class="collapse-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div class="dropdown">
+          <button class="date-picker-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Last 7 days</span>
+          </button>
+        </div>
+        <button class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge">3</span>
+        </button>
+        <div class="dropdown">
+          <button class="avatar-btn">
+            <span class="avatar">JD</span>
+            <span class="role-label">Director</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item">Profile</button>
+            <button class="dropdown-item">Account Settings</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  <main class="app-main">
+    <div class="page-header">
+      <h1>AI Intelligence</h1>
+    </div>
+
+    <!-- A/B Test Panel -->
+    <div class="card mb-24">
+      <div class="card-header">
+        <span class="card-title">Script A vs Script B — Last 14 days</span>
+      </div>
+      <div class="ab-test-grid">
+        <div class="ab-col">
+          <div class="ab-label">Script A (Current)</div>
+          <div class="ab-value" style="color:var(--muted)">62%</div>
+          <div class="ab-metric">Close Proximity</div>
+          <div class="ab-metric">Sentiment: 68</div>
+        </div>
+        <div class="ab-col winner">
+          <div class="ab-label">Script B (Test)</div>
+          <div class="ab-value" style="color:var(--success)">74%</div>
+          <div class="ab-metric">Close Proximity</div>
+          <div class="ab-metric">Sentiment: 79</div>
+          <span class="ab-badge" style="background:var(--success-bg);color:var(--success-text);border:1px solid rgba(21,190,83,0.3)">Winner</span>
+        </div>
+      </div>
+      <div class="confidence-row">
+        <span class="badge badge-success">94% confidence</span>
+        <span style="font-size:13px;color:var(--fg)">Recommendation: <strong>Script B wins. Deploy to all agents.</strong></span>
+      </div>
+      <div class="flex gap-12">
+        <button class="btn btn-sm btn-success">Accept</button>
+        <button class="btn btn-sm btn-ghost">Reject</button>
+        <button class="btn btn-sm btn-teal">Schedule A/B Test</button>
+      </div>
+    </div>
+
+    <!-- Effectiveness Suggestions -->
+    <div class="card mb-24" style="background:rgba(13,148,136,0.04);border-color:rgba(13,148,136,0.2)">
+      <div class="card-header">
+        <span class="card-title" style="color:#0d9488">Effectiveness Suggestions</span>
+      </div>
+      <ul class="suggestions-list">
+        <li><span class="suggestion-bullet">→</span> The phrase <strong>"Does that make sense?"</strong> reduces close rate by <strong>11%</strong> — replace with confirmation-based questions</li>
+        <li><span class="suggestion-bullet">→</span> Talking less than <strong>40%</strong> of the call increases sentiment by <strong>18 points</strong> — coach agents to listen more</li>
+        <li><span class="suggestion-bullet">→</span> Follow-up within <strong>2 hours</strong> → <strong>+21% win rate</strong> — prioritize same-day callbacks</li>
+        <li><span class="suggestion-bullet">→</span> Personalized opening referencing prospect activity lifts engagement by <strong>37%</strong></li>
+      </ul>
+    </div>
+
+    <!-- Self-learning status -->
+    <div class="card mb-24">
+      <div class="card-header">
+        <span class="card-title">Self-Learning Model Status</span>
+      </div>
+      <div class="flex gap-24" style="flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Last trained</div>
+          <div style="font-size:16px;font-weight:400">2 hours ago</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">New pattern detected</div>
+          <div style="font-size:14px;font-weight:400">Agents using personalized openers see 23% higher sentiment</div>
+        </div>
+      </div>
+      <div class="model-progress">
+        <div class="flex justify-between items-center mb-8">
+          <span style="font-size:12px;color:var(--muted)">Model Confidence</span>
+          <span style="font-size:12px;font-weight:400">87%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:87%"></div></div>
+      </div>
+    </div>
+
+    <!-- Historical A/B Test Log -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Historical A/B Test Log</span>
+      </div>
+      <table style="width:100%">
+        <thead>
+          <tr>
+            <th>Test Name</th>
+            <th>Date Range</th>
+            <th>Winner</th>
+            <th>Lift %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="test-log-row" onclick="toggleTestLog(this)">
+            <td><span class="expand-toggle">▶</span> Opening Script A vs B</td>
+            <td>Apr 28 – May 11, 2026</td>
+            <td><span class="badge badge-success">Script B</span></td>
+            <td><span style="color:var(--success)">+12%</span></td>
+          </tr>
+          <tr class="test-log-detail">
+            <td colspan="4" class="detail-cell">
+              <div style="font-size:13px;line-height:1.6">
+                <strong style="display:block;margin-bottom:4px">Details</strong>
+                Script B used personalized openers referencing prospect activity. Tested across 142 calls with 8 agents. Statistical significance: 94%. Recommended for full deployment.
+              </div>
+            </td>
+          </tr>
+          <tr class="test-log-row" onclick="toggleTestLog(this)">
+            <td><span class="expand-toggle">▶</span> Closing Technique A vs B</td>
+            <td>Apr 14 – Apr 27, 2026</td>
+            <td><span class="badge badge-success">Technique A</span></td>
+            <td><span style="color:var(--success)">+8%</span></td>
+          </tr>
+          <tr class="test-log-detail">
+            <td colspan="4" class="detail-cell">
+              <div style="font-size:13px;line-height:1.6">
+                <strong style="display:block;margin-bottom:4px">Details</strong>
+                Technique A used assumptive close ("Shall I set up your account?" vs "Would you like to proceed?"). Tested on 98 calls. Result: assumptive close outperformed by 8%.
+              </div>
+            </td>
+          </tr>
+          <tr class="test-log-row" onclick="toggleTestLog(this)">
+            <td><span class="expand-toggle">▶</span> Follow-up Timing: 2hr vs 24hr</td>
+            <td>Apr 1 – Apr 13, 2026</td>
+            <td><span class="badge badge-success">2hr</span></td>
+            <td><span style="color:var(--success)">+21%</span></td>
+          </tr>
+          <tr class="test-log-detail">
+            <td colspan="4" class="detail-cell">
+              <div style="font-size:13px;line-height:1.6">
+                <strong style="display:block;margin-bottom:4px">Details</strong>
+                Follow-up within 2 hours vs 24 hours after initial call. 2-hour window showed 21% higher win rate across 312 tracked leads.
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  </div>
+</div>
+
+<script>
+function toggleTestLog(row) {
+  row.classList.toggle('expanded');
+  const detail = row.nextElementSibling;
+  if (detail && detail.classList.contains('test-log-detail')) {
+    detail.classList.toggle('open');
+  }
+}
+</script>
+<script src="../js/shared.js"></script>
+</body>
+</html>

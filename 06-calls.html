@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Calls — CallIQ Director</title>
+<link rel="stylesheet" href="../css/system.css">
+<style>
+.call-table td { vertical-align: middle; }
+.call-table .checkbox-col { width: 36px; text-align: center; }
+.call-table .play-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--accent);
+  transition: all 0.15s;
+}
+.call-table .play-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.call-table .transcript-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s;
+}
+.call-table .transcript-btn:hover { color: var(--accent); }
+
+/* Transcript Modal */
+.transcript-body { max-height: 400px; overflow-y: auto; margin-bottom: 16px; }
+.transcript-line {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.transcript-line:last-child { border-bottom: none; }
+.transcript-line .speaker {
+  font-weight: 400;
+  min-width: 60px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.transcript-line .speaker.agent { color: var(--accent); }
+.transcript-line .speaker.customer { color: var(--muted); }
+.transcript-line .text { flex: 1; }
+.transcript-line .text .highlight-pos { background: rgba(21,190,83,0.15); padding: 0 2px; border-radius: 2px; }
+.transcript-line .text .highlight-neg { background: rgba(234,34,97,0.15); padding: 0 2px; border-radius: 2px; }
+.transcript-line .timestamp { font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; min-width: 48px; }
+.analysis-box {
+  background: rgba(13,148,136,0.06);
+  border: 1px solid rgba(13,148,136,0.2);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.analysis-box strong { font-weight: 400; color: var(--fg); }
+</style>
+</head>
+<body>
+<div class="app-layout sidebar-expanded">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">CallIQ</span>
+      </a>
+      <button class="sidebar-toggle" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg class="sidebar-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Director</div>
+      <a href="01-overview.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="02-departments.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Department KPIs</span>
+      </a>
+      <a href="03-leaderboard.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9z"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9z"/><path d="M4 22h16"/><path d="M10 22V2h4v20"/></svg>
+        <span>Agent Leaderboard</span>
+      </a>
+      <a href="04-ai-intelligence.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14a4 4 0 0 1-8 0"/><path d="M8 14v2a4 4 0 0 0 8 0v-2"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        <span>AI Intelligence</span>
+      </a>
+      <div class="sidebar-section-title">General</div>
+      <a href="05-personal.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personal Dashboard</span>
+      </a>
+      <a href="06-calls.html" class=" sidebar-link active">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>My Calls</span>
+      </a>
+      <a href="07-leads.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Lead Manager</span>
+      </a>
+      <a href="08-settings.html" class=" sidebar-link">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="collapse-btn" data-action="toggle-sidebar" onclick="toggleSidebar()" aria-label="Collapse sidebar">
+        <svg class="collapse-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div class="dropdown">
+          <button class="date-picker-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Last 7 days</span>
+          </button>
+        </div>
+        <button class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge">3</span>
+        </button>
+        <div class="dropdown">
+          <button class="avatar-btn">
+            <span class="avatar">JD</span>
+            <span class="role-label">Director</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item">Profile</button>
+            <button class="dropdown-item">Account Settings</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  <main class="app-main">
+    <div class="page-header">
+      <h1>My Calls</h1>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <input type="text" class="form-input search-input" placeholder="Search by lead name...">
+      <select class="form-input form-select">
+        <option>All lead statuses</option>
+        <option>Cold</option>
+        <option>Engaged</option>
+        <option>Opportunity</option>
+        <option>Won/Lost</option>
+      </select>
+      <select class="form-input form-select">
+        <option>All sentiment</option>
+        <option>High (70-100)</option>
+        <option>Medium (40-69)</option>
+        <option>Low (0-39)</option>
+      </select>
+      <select class="form-input form-select">
+        <option>Follow-up: All</option>
+        <option>Follow-up: Yes</option>
+        <option>Follow-up: No</option>
+      </select>
+      <select class="form-input form-select">
+        <option>All agents</option>
+        <option>Sarah Chen</option>
+        <option>Mark Rivera</option>
+        <option>Alex Kim</option>
+        <option>Jordan Taylor</option>
+      </select>
+    </div>
+
+    <!-- Bulk Actions (hidden by default) -->
+    <div id="bulkActions" class="bulk-actions" style="display:none">
+      <span><span class="count" id="selectedCount">0</span> selected</span>
+      <button class="btn btn-sm btn-primary">Assign Follow-up</button>
+      <button class="btn btn-sm btn-ghost">Export Selected</button>
+    </div>
+
+    <!-- Call Table -->
+    <div class="table-container call-table">
+      <table>
+        <thead>
+          <tr>
+            <th class="checkbox-col">
+              <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+            </th>
+            <th onclick="CallIQ.table.sort(this,'time')">Time <span class="sort-arrow">↓</span></th>
+            <th onclick="CallIQ.table.sort(this,'lead')">Lead Name</th>
+            <th onclick="CallIQ.table.sort(this,'agent')">Agent</th>
+            <th onclick="CallIQ.table.sort(this,'sentiment')">Sentiment</th>
+            <th onclick="CallIQ.table.sort(this,'proximity')">Close Proximity</th>
+            <th>Lead Status</th>
+            <th>Follow-up</th>
+            <th>Audio</th>
+            <th>Transcript</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="checkbox-col"><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+            <td data-col="time">09:32 AM</td>
+            <td data-col="lead"><strong>Jennifer Walsh</strong></td>
+            <td data-col="agent">Sarah Chen</td>
+            <td data-col="sentiment"><span class="badge badge-success">82</span></td>
+            <td data-col="proximity">
+              <div class="progress-bar"><div class="fill success" style="width:74%"></div></div>
+              74%
+            </td>
+            <td><span class="badge badge-info">Opportunity</span></td>
+            <td><span class="badge badge-danger urgency-high">High</span></td>
+            <td><button class="play-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></td>
+            <td><button class="transcript-btn" onclick="openTranscript('jennifer')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </button></td>
+          </tr>
+          <tr>
+            <td class="checkbox-col"><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+            <td data-col="time">10:15 AM</td>
+            <td data-col="lead"><strong>Marcus Thompson</strong></td>
+            <td data-col="agent">Mark Rivera</td>
+            <td data-col="sentiment"><span class="badge badge-warning">54</span></td>
+            <td data-col="proximity">
+              <div class="progress-bar"><div class="fill warning" style="width:42%"></div></div>
+              42%
+            </td>
+            <td><span class="badge badge-neutral">Engaged</span></td>
+            <td><span class="badge badge-warning">Medium</span></td>
+            <td><button class="play-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></td>
+            <td><button class="transcript-btn" onclick="openTranscript('marcus')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </button></td>
+          </tr>
+          <tr>
+            <td class="checkbox-col"><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+            <td data-col="time">11:00 AM</td>
+            <td data-col="lead"><strong>Emily Davis</strong></td>
+            <td data-col="agent">Alex Kim</td>
+            <td data-col="sentiment"><span class="badge badge-success">91</span></td>
+            <td data-col="proximity">
+              <div class="progress-bar"><div class="fill accent" style="width:89%"></div></div>
+              89%
+            </td>
+            <td><span class="badge badge-success">Won</span></td>
+            <td><span class="badge badge-neutral">No</span></td>
+            <td><button class="play-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></td>
+            <td><button class="transcript-btn" onclick="openTranscript('emily')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </button></td>
+          </tr>
+          <tr>
+            <td class="checkbox-col"><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+            <td data-col="time">01:45 PM</td>
+            <td data-col="lead"><strong>David Park</strong></td>
+            <td data-col="agent">Jordan Taylor</td>
+            <td data-col="sentiment"><span class="badge badge-danger">31</span></td>
+            <td data-col="proximity">
+              <div class="progress-bar"><div class="fill danger" style="width:22%"></div></div>
+              22%
+            </td>
+            <td><span class="badge badge-neutral">Cold</span></td>
+            <td><span class="badge badge-danger urgency-high">High</span></td>
+            <td><button class="play-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></td>
+            <td><button class="transcript-btn" onclick="openTranscript('david')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </button></td>
+          </tr>
+          <tr>
+            <td class="checkbox-col"><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+            <td data-col="time">02:20 PM</td>
+            <td data-col="lead"><strong>Lisa Anderson</strong></td>
+            <td data-col="agent">Sarah Chen</td>
+            <td data-col="sentiment"><span class="badge badge-success">76</span></td>
+            <td data-col="proximity">
+              <div class="progress-bar"><div class="fill success" style="width:65%"></div></div>
+              65%
+            </td>
+            <td><span class="badge badge-info">Opportunity</span></td>
+            <td><span class="badge badge-warning">Medium</span></td>
+            <td><button class="play-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></td>
+            <td><button class="transcript-btn" onclick="openTranscript('lisa')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  </div>
+</div>
+
+<!-- Transcript Modal -->
+<div class="modal-overlay" id="transcriptModal">
+  <div class="modal" style="max-width:750px">
+    <div class="modal-header">
+      <h2 class="modal-title">Call Transcript</h2>
+      <button class="modal-close" onclick="CallIQ.modal.close('transcriptModal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="flex gap-12 mb-16" style="align-items:center">
+      <span class="badge badge-accent">Sentiment: 54</span>
+      <span class="badge badge-warning">Follow-up: Medium</span>
+      <span style="font-size:12px;color:var(--muted)">Duration: 8:32</span>
+    </div>
+    <div class="transcript-body" id="transcriptBody">
+      <div class="transcript-line">
+        <div class="speaker agent">Agent</div>
+        <div class="text">Hi Marcus, this is Mark from Acme Solutions. Thanks for taking my call. I saw you <span class="highlight-pos">downloaded our pricing guide</span> last week — curious what caught your eye.</div>
+        <div class="timestamp">0:12</div>
+      </div>
+      <div class="transcript-line">
+        <div class="speaker customer">Customer</div>
+        <div class="text">Yeah, we're evaluating some options. Your platform seems interesting but <span class="highlight-neg">I'm not sure about the ROI</span> for a team our size.</div>
+        <div class="timestamp">0:28</div>
+      </div>
+      <div class="transcript-line">
+        <div class="speaker agent">Agent</div>
+        <div class="text">Totally fair. Based on your profile, most teams of 8-12 see a <span class="highlight-pos">3.2x return within 6 months</span>. Would it help if I walked through a specific case study?</div>
+        <div class="timestamp">0:52</div>
+      </div>
+      <div class="transcript-line">
+        <div class="speaker customer">Customer</div>
+        <div class="text">Sure, but honestly the main blocker is budget. <span class="highlight-neg">We've already spent most of our Q4 allocation.</span></div>
+        <div class="timestamp">1:45</div>
+      </div>
+      <div class="transcript-line">
+        <div class="speaker agent">Agent</div>
+        <div class="text">I understand. But this can be packaged as a <span class="highlight-pos">monthly operational expense</span> rather than a capital outlay. Would that change things?</div>
+        <div class="timestamp">2:15</div>
+      </div>
+      <div class="transcript-line">
+        <div class="speaker customer">Customer</div>
+        <div class="text">Hmm, interesting. I'd need to talk to my <span class="highlight-pos">finance team about that structure</span>.</div>
+        <div class="timestamp">2:45</div>
+      </div>
+      <div class="transcript-line">
+        <div class="speaker agent">Agent</div>
+        <div class="text">Happy to join that call if it helps. Also, we have a <span class="highlight-pos">flexible pilot program</span> — 30 days free, no commitment. Would that be a lower-risk way in?</div>
+        <div class="timestamp">3:10</div>
+      </div>
+    </div>
+    <div class="analysis-box">
+      <strong>AI analysis — Objection handling opportunity</strong><br>
+      At <strong>2:15</strong>, the customer said "We've already spent most of our Q4 allocation" — a budget objection that could have been explored more deeply. Consider asking: "What budget range would work for your team?" before pivoting to monthly pricing. Despite this, the agent recovered well with the pilot program offer.
+    </div>
+  </div>
+</div>
+
+<script>
+let currentTranscript = null;
+
+function openTranscript(lead) {
+  CallIQ.modal.open('transcriptModal');
+}
+
+function toggleSelectAll(master) {
+  document.querySelectorAll('.row-check').forEach(cb => cb.checked = master.checked);
+  updateBulk();
+}
+
+function updateBulk() {
+  const checks = document.querySelectorAll('.row-check:checked');
+  const bar = document.getElementById('bulkActions');
+  const count = document.getElementById('selectedCount');
+  if (checks.length > 0) {
+    bar.style.display = 'flex';
+    count.textContent = checks.length;
+  } else {
+    bar.style.display = 'none';
+  }
+}
+</script>
+<script src="../js/shared.js"></script>
+</body>
+</html>
